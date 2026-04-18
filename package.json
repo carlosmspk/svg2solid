@@ -1,23 +1,84 @@
 {
-  "name": "crop-and-rotate",
+  "name": "svg2solid",
   "version": "0.0.1",
-  "description": "",
+  "description": "Turn SVGs into multicolour 3D prints",
   "author": "",
   "license": "MIT",
+  "main": "src/main.js",
+  "homepage": "./",
+  "scripts": {
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:electron\"",
+    "dev:electron": "wait-on http://localhost:3000 && electron .",
+    "dev:server": "node src/dev-server.js",
+    "build": "npm run build:prepare && electron-builder",
+    "build:prepare": "node build.js",
+    "build:win": "npm run build:prepare && electron-builder --win",
+    "build:mac": "npm run build:prepare && electron-builder --mac",
+    "build:linux": "npm run build:prepare && electron-builder --linux",
+    "format": "prettier --ignore-unknown --write '**'"
+  },
   "devDependencies": {
-    "@parcel/packager-raw-url": "^2.10.2",
-    "@parcel/packager-xml": "^2.10.2",
-    "@parcel/transformer-sass": "^2.10.2",
-    "@parcel/transformer-webmanifest": "^2.10.2",
-    "@parcel/transformer-xml": "^2.10.2",
-    "buffer": "^6.0.3",
-    "parcel": "^2.10.2",
+    "concurrently": "^8.2.2",
+    "esbuild": "^0.19.10",
+    "electron": "^latest",
+    "electron-builder": "^24.6.4",
+    "express": "^4.18.2",
     "prettier": "^3.0.3",
-    "process": "^0.11.10"
+    "sass": "^1.69.5",
+    "wait-on": "^7.0.1"
   },
   "dependencies": {
     "file-saver": "^2.0.5",
     "jszip": "^3.10.1",
     "three": "^0.159.0"
+  },
+  "build": {
+    "appId": "de.rknt.svg2solid",
+    "productName": "svg2solid",
+    "files": [
+      "src/main.js",
+      "src/preload.js",
+      "dist/**/*",
+      "node_modules/**/*"
+    ],
+    "directories": {
+      "buildResources": "assets"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.utilities"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Utility"
+    }
   }
 }
